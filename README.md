@@ -13,6 +13,7 @@ This repository contains a collection of Verilog-A models for electronic compone
 | [`dff_sr`](dff_sr.va) | D-type flip-flop with asynchronous active-low reset and set. |
 | [`pfd`](pfd.va) | Phase-frequency detector with up and down outputs. |
 | [`vc_res`](vc_res.va) | Differential-voltage-controlled conductor with configurable conductance limits. |
+| [`vcdl`](vcdl.va) | Voltage-controlled delay line with configurable minimum and maximum delays. |
 
 ## License
 

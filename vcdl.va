@@ -1,0 +1,53 @@
+`include "discipline.h"
+`include "constants.h"
+
+//-------------------
+// vcdl
+//-------------------
+//
+// -- Absolute-voltage-controlled delay line
+//
+// vin,vout:           input and output terminals [V,A]
+// vctrl:             high-impedance control input [V]
+//
+// INSTANCE parameters
+//    td_min = zero-control delay [s]
+//    td_max = maximum delay [s]
+//    v_min  = minimum control voltage [V]
+//    v_max  = maximum control voltage [V]
+//
+// The delay is linearly interpolated between td_min and td_max based on the
+// control voltage between v_min and v_max. The delay is clamped to td_min for
+// control voltages below v_min, and to td_max for control voltages above v_max.
+//
+module vcdl(vin, vout, vctrl);
+
+input vin, vctrl;
+output vout;
+electrical vin, vout, vctrl;
+
+parameter real td_min = 1p;
+parameter real td_max = 26p;
+parameter real v_min  = 0.0;
+parameter real v_max  = 0.9;
+
+real td;
+real alpha;
+
+analog begin
+	@(initial_step) begin
+		if (td_min > td_max)
+			$error("vcdl: td_min must be less than or equal to td_max");
+        if (v_min > v_max)
+            $error("vcdl: v_min must be less than or equal to v_max");
+	end
+
+    alpha = (V(vctrl) - v_min) / (v_max - v_min);
+    alpha = min(max(alpha, 0.0), 1.0);
+
+    td = td_min + alpha * (td_max - td_min);
+
+    V(vout) <+ absdelay(V(vin), td, td_max);
+end
+
+endmodule
